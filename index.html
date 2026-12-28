@@ -365,18 +365,12 @@ document.getElementById('viaform')?.remove();document.getElementById('posted').i
 // 直接送れない環境（アプリ内のプレビューや広告ブロック）のときだけ使う
 function viaForm(){let d=report();return (FORM.replace(/__(\w+)__/g,(_,k)=>encodeURIComponent(d[k.toLowerCase()]||'')))}
 // window.open は止められる環境があるので、ふつうのリンクにする。文面は押す直前に作り直す
-function xlink(){let ok=deck.some(x=>!x.q.local)&&stats().good;return (ok?yearSwitch()+(touch()&&navigator.canShare?btn('画像つきでシェア','sharePic()'):''):'')+'<a class="big xshare" href="https://x.com/intent/post" target=_blank rel="noopener noreferrer" onpointerdown="this.href=shareUrl();copyPic(event)" onclick="this.href=shareUrl();copyPic(event)">Ｘでシェア</a><small>下の答え合わせをしてから押すと、結果も入ります。'+'</small>'+(ok?'<p id=paste class=paste aria-live=polite>'+(touch()?'「画像つき」は、あなたのコタツそのもの。出てきたメニューでＸを選んでください。<br>「Ｘでシェア」は、近い年代のコタツのカードが付きます。':'ポストには、近い年代のコタツのカードが付きます。<br>あなたのコタツそのものを付けるなら、投稿画面で <b>貼り付け（⌘V か Ctrl+V）</b>。')+'</p>':'')}
+function xlink(){let ok=deck.some(x=>!x.q.local)&&stats().good;return (ok?yearSwitch():'')+'<a class="big xshare" href="https://x.com/intent/post" target=_blank rel="noopener noreferrer" onpointerdown="this.href=shareUrl();copyPic(event)" onclick="this.href=shareUrl();copyPic(event)">Ｘでシェア</a><small>下の答え合わせをしてから押すと、結果も入ります。'+'</small>'+(ok?'<p id=paste class=paste aria-live=polite>'+(touch()?'ポストには、近い年代のコタツのカードが付きます。':'ポストには、近い年代のコタツのカードが付きます。<br>あなたのコタツそのものを付けるなら、投稿画面で <b>貼り付け（⌘V か Ctrl+V）</b>。')+'</p>':'')}
 // パソコン：Ｘを開くのと同時に、絵をコピーしておく。押した瞬間に始めないと、画面が移ってコピーできない
 function copyPic(e){
 if(touch()||!pngBlob||!navigator.clipboard?.write||!window.ClipboardItem||e.type==='pointerdown'&&e.button||Date.now()-copied<1500)return
 copied=Date.now();let say=t=>{let p=document.getElementById('paste');if(p)p.innerHTML=t}
 try{navigator.clipboard.write([new ClipboardItem({'image/png':pngBlob})]).then(()=>say('コタツの絵をコピーしました！<br>投稿画面で <b>貼り付け（⌘V か Ctrl+V）</b> すると、カードの代わりに付きます。'),()=>say('絵をコピーできませんでした。上の「画像を保存」から付けてください。'))}catch{}}
-// スマホ：絵と文章をまとめて共有メニューに渡す
-async function sharePic(){
-let say=t=>document.getElementById('paste').textContent=t,data={files:[pngFile],text:shareText()}
-if(!pngFile)return say('画像の準備中です。少し待ってから、もう一度押してください。')
-if(!navigator.canShare(data))return say('この端末では使えませんでした。「画像を保存」から付けてください。')
-try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')say('共有できませんでした。「画像を保存」から付けてください。')}}
 // Ｘのカード用：k/ フォルダに作り置きした絵から、乗っている物がいちばん多く一致する1枚を選ぶ [名前, ゲーム, おもちゃ, 音楽, テレビ, 写真, 連絡]
 const CARDS=[["df","cards","clacker","record","paper","film","karuta"],["mt","cards","car","record","paper","film","karuta"],["ue","cards","cube","record","paper","film","karuta"],["bs","lcd","cube","cassette","paper","film","karuta"],["jd","lcd","robot","cassette","paper","film","karuta"],["sr","cartridge","robot","cassette","paper","film","karuta"],["zc","cartridge","robot","cassette","paper","film","telcard"],["gq","cartridge","seals","cassette","magazine","film","telcard"],["qb","cartridge","racer","cassette","magazine","film","telcard"],["xp","pad","pencils","cdplayer","magazine","film","telcard"],["ea","grip","egg","cdplayer","magazine","prints","telcard"],["nn","grip","yoyo","md","magazine","prints","telcard"],["vz","grip","yoyo","md","magazine","prints","flip"],["cm","grip","top","md","magazine","prints","flip"],["ky","grip","arcade","md","magazine","digicam","flip"],["tk","fold","arcade","md","magazine","digicam","flip"],["ax","fold","arcade","stick","magazine","digicam","flip"],["hj","fold","top","stick","remocon","digicam","flip"],["rw","fold","arcade","stick","remocon","phone","senbei"],["yh","fold","medal","stick","remocon","phone","senbei"],["fv","fold","medal","buds","remocon","phone","senbei"],["pg","fold","spinner","buds","remocon","phone","senbei"],["wu","tablet","spinner","buds","remocon","phone","senbei"],["dg","tablet","squishy","buds","remocon","phone","senbei"],["mu","tablet","squishy","buds","remocon","phone","mask"],["uf","tablet","poppit","buds","remocon","phone","mask"],["bt","tablet","poppit","buds","remocon","phone","senbei"],["je","tablet","puffy","buds","remocon","phone","senbei"]]
 function cardFor(y){let same=(k,m)=>['game','play','music','tv','photo','call'].reduce((s,n,i)=>s+(k[n]===m[i+1]),0),k=onTable(y)
@@ -508,7 +502,7 @@ return {canvas:c,names:items.map(x=>NAMES[x[0]])}}
 // 生まれ年を絵とポストに出すかどうか（はじめは出さない）
 let openYear=false,pngUrl='',pngFile=null,pngBlob=null,copied=0,drawing=0
 const touch=()=>matchMedia('(pointer:coarse)').matches
-function kotatsuBox(){return '<figure class=kotatsu><img id=kotatsu width=1200 height=1200 alt=""><figcaption id=ontop></figcaption>'+btn('画像を保存','savePic()','link')+'<p id=saved class=miss aria-live=polite></p></figure>'}
+function kotatsuBox(){return '<figure class=kotatsu><img id=kotatsu width=1200 height=1200 alt=""><figcaption id=ontop></figcaption>'+btn(touch()?'画像を保存・送る':'画像を保存','savePic()','link')+'<p id=saved class=miss aria-live=polite></p></figure>'}
 function yearSwitch(){return '<label class=switch><input type=checkbox role=switch '+(openYear?'checked ':'')+'onchange="openYear=this.checked;draw()"><span>画像とポストに生まれ年を出す</span></label>'}
 async function draw(){
 let img=document.getElementById('kotatsu'),{y,good}=stats();if(!img||!good)return
